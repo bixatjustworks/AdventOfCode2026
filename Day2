@@ -1,0 +1,29 @@
+def find_distance(plan):
+    road = "roygbv"
+    color_maps = {}
+    for i in range(len(road)):
+        for j in range(len(road)):
+            color_maps[f"{road[i]}{road[j]}"] = (j - i - 1) % 6 + 1
+    distance = 0
+    plan = f"r{plan}" #remove the r if calling find_long_distance
+    for i in range(len(plan)-1):
+        distance += color_maps[plan[i:i+2]]
+    print(distance)
+
+def find_long_distance(plan):
+    plan = f"r{plan}"
+    distance = 0
+    road = "roygbv"
+    color_map = {char: 0 for char in road}
+    for char in plan:
+        color_map[char] += 1
+    new_plan = ""
+    new_plan += "r" * color_map['r']
+    for char in road[::-1][:-1]:
+        new_plan += char * color_map[char]
+    print(find_distance(new_plan))
+
+
+
+
+
