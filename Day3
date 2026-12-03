@@ -1,0 +1,25 @@
+
+# sample grid shape: grid = ["#.#",".#.","###"]
+
+# part 1
+
+def count_squares(grid):
+    square_count = 0
+    for row in range(len(grid)-1):
+        for col in range(len(grid[row])-1):
+            if grid[row][col] == "#":
+                square_count += count_helper(grid, row, col)
+    print(square_count)
+
+def count_helper(grid, row, col):
+    count = 0
+    length = 1
+    while row + length < len(grid[0]) and col + length < len(grid):
+        if all([
+            grid[row + length][col + length] == "#",
+            grid[row][col + length] == "#",
+            grid[row + length][col] == "#",
+        ]):
+            count += 1
+        length += 1
+    return count
