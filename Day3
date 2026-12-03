@@ -23,3 +23,28 @@ def count_helper(grid, row, col):
             count += 1
         length += 1
     return count
+
+
+# part 2 replace call to count_helper in count_squares
+
+def count_helper_diagonal(grid, row, col):
+    count = 0
+    row2, col2 = row, col + 1
+    while row2 < len(grid) and col2 < len(grid[0]):
+        c = col2 - col
+        r = row2 - row
+        if (
+            row2 + c < len(grid) and
+            col2 - r >= 0 and
+            row + c < len(grid) and
+            col - r >= 0 and
+            grid[row2][col2] == "#" and
+            grid[row2 + c][col2 - r] == "#" and
+            grid[row + c][col - r] == "#"
+        ):
+            count += 1
+        col2 += 1
+        if col2 == len(grid[0]):
+            row2 += 1
+            col2 = col + 1
+    return count
