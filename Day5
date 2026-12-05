@@ -1,0 +1,67 @@
+buttons = ['*5', '6', '0->9', '/3', '1->9', 'bksp', 'oct', '*6', '7']
+
+def solve2(buttons):
+    solution_set = {press_button(btn, 0) for btn in buttons}
+    remnant_set = set(solution_set)
+    while remnant_set:
+        temp_set = set()
+        for num in remnant_set:
+            for btn in buttons:
+                new_val = press_button(btn,num)
+                if new_val != 0 and new_val < 10000 and new_val not in solution_set:
+                    temp_set.add(new_val)
+        solution_set |= temp_set
+        remnant_set = temp_set
+    print(sum(solution_set))
+
+def solve(buttons):
+    solution_set = set()
+    solve2 = set()
+    solve3 = set()
+    for btn in buttons:
+        solution_set.add(press_button(btn, 0))
+    for num in solution_set:
+        for btn2 in buttons:
+            solve2.add(press_button(btn2,num))
+    for num2 in solve2:
+        for btn3 in buttons:
+            solve3.add(press_button(btn3,num2))
+    total = 0
+    for num3 in solution_set | solve2 | solve3:
+        total += num3
+    print(total)
+
+def press_button(button:str, value):
+    if button[0] == '*':
+        return star(value,int(button[1:]))
+    if button[0] == "/":
+        return divide(value,int(button[1:]))
+    if "->" in button:
+        digits = button.split("->")
+        return arrow(value,int(digits[0]),int(digits[1]))
+    if button == "oct":
+        return oct_helper(value)
+    if button == "bksp":
+        return backspace(value)
+    return plain_num(value,int(button))
+
+def plain_num(value: int, digit: int):
+    if value == 0:
+        return digit
+    else:
+        return value * 10 + digit
+
+def star(value: int, digit: int):
+    return value * digit
+
+def divide(value: int, digit: int):
+    return value // digit
+
+def arrow(value: int, digit1: int, digit2: int):
+    return int(str(value).replace(str(digit1),str(digit2)))
+
+def oct_helper(value: int):
+    return int(format(value,"o"))
+
+def backspace(value: int):
+    return value // 10
