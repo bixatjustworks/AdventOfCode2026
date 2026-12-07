@@ -1,0 +1,29 @@
+# part 1
+
+directions_map = {}
+for direction in directions:
+    if "is at" in direction:
+        code, xy = direction.split(" is at ")
+        x,y = xy.split(",")
+        directions_map[code] = (0, int(x),int(y))
+    elif "is between" in direction:
+        mid_code, end_codes = direction.split(" is between ")
+        code1, code2 = end_codes.split(" and ")
+        directions_map[mid_code] = (1, code1, code2)
+    else:
+        code, distance = direction.split(" is ")
+        coords, reference_code = distance.split(" from ")
+        x,y = coords.split(",")
+        directions_map[code] = (2, reference_code, int(x), int(y))
+
+def helper(code, directions_map):
+    direction = directions_map[code]
+    if direction[0] == 0:
+        return directions_map[code][1],directions_map[code][2]
+    elif direction[0] == 1:
+        x1, y1 = helper(direction[1], directions_map)
+        x2, y2 = helper(direction[2], directions_map)
+        return (x1+x2)/2, (y1+y2)/2
+    else:
+        x1,y1 = helper(direction[1], directions_map)
+        return x1 + direction[2],y1 + direction[3]
