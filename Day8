@@ -1,0 +1,8 @@
+#pt 1
+
+full = seed
+i = 0
+while len(full) < start + length:
+    full += full[i:i*2+1][::-1]
+    i += 1
+print(full[start-1:start+length-1])
