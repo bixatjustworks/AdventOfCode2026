@@ -6,3 +6,33 @@ while len(full) < start + length:
     full += full[i:i*2+1][::-1]
     i += 1
 print(full[start-1:start+length-1])
+
+#pt 2
+
+solution = ""
+seed_length = len(seed)
+for j in range(length):
+    char_index = start + j - 1
+    temp = char_index
+    while temp >= seed_length:
+        temp = find_derived_from(seed_length, temp)
+    solution += seed[temp]
+print(solution)
+
+# slower version because it's been a while since I've used the quadratic formula
+def find_derived_from(seed_length, i):
+    a,b = seed_length, seed_length
+    chunk = 1
+    while b < i:
+        a += chunk
+        chunk += 1
+        b += chunk
+    chunk_start = (chunk - 1) * 2
+    return chunk_start - i + a 
+
+# quadratic to not walk up to the range
+import math
+def find_derived_from_quad(seed_length, i):
+    k = (math.isqrt(1 + 8 * (i - seed_length)) - 1) // 2
+    chunk_start = seed_length + k * (k + 1) // 2
+    return 2 * k - (i - chunk_start)
