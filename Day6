@@ -1,0 +1,59 @@
+#pt 1
+
+all_pieces = {}
+for piece, connections in rows:
+    if piece not in all_pieces:
+        all_pieces[piece] = set(connections)
+    else:
+        all_pieces[piece] |= set(connections)
+    for c in connections:
+        if c not in all_pieces:
+            all_pieces[c] = {piece}
+        else:
+            all_pieces[c].add(piece)
+
+corners = set()
+edges = set()
+for piece, connections in all_pieces.items():
+    num = len(connections)
+    if num == 2:
+        corners.add(piece)
+    if num == 3:
+        edges.add(piece)
+
+import math
+side_length = math.isqrt(len(all_pieces))
+grid = [[0] * side_length for _ in range(side_length)]
+row, col = 0,0
+piece = next(iter(corners))
+grid[row][col] = piece
+placed = {piece}
+col += 1
+while col < side_length:
+    candidates  = all_pieces[piece]
+    for c in candidates:
+        if (c in edges or c in corners) and c not in placed:
+            grid[row][col] = c
+            placed.add(c)
+            piece = c
+            break
+    col += 1
+for row in range(1,side_length-1):
+    for col in range(0,side_length):
+        if col == 0:
+            top_piece = grid[row-1][0]
+            for c in all_pieces[top_piece]:
+                if c in edges and c not in placed:
+                    grid[row][col] = c
+                    placed.add(c)
+                    break
+        else:
+            left_piece = grid[row][col-1]
+            top_piece = grid[row-1][col]
+            for c in all_pieces[left_piece]:
+                if c in all_pieces[top_piece] and c not in placed:
+                    grid[row][col] = c
+                    placed.add(c)
+                    break
+
+print(grid[side_length//2][side_length//2])
