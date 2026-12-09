@@ -1,0 +1,89 @@
+#pt1 - didn't use a queue because it was small enough to just loop over
+
+made_changes = True
+set_corners(grid)
+while made_changes:
+    made_changes = False
+    for row in range(len(grid)):
+        for col in range(len(grid[0])):
+            made_changes |= solve_square(grid,row,col)
+
+time_dict = {
+    '|':2,
+    '-':3,
+    'F':5,
+    '7':7,
+    'L':11,
+    'J':13,
+}
+time = 0
+for row in range(len(grid)):
+    for col in range(len(grid[0])):
+        shape = grid[row][col]
+        if shape not in {'.', '#'}:
+            time += time_dict[shape] * (1 + row + (col * 1000))
+
+
+def set_corners(grid):
+    height, width = len(grid), len(grid[0])
+    grid[0][0] = 'F'
+    grid[0][width-1] = '7'
+    grid[height-1][0] = 'L'
+    grid[height-1][width-1] = 'J'
+
+
+#full disclosure, I used AI to do some reformatting
+def solve_square(grid, row, col):
+    if grid[row][col] != '.':
+        return False
+    bt = is_blocked_top(grid, row, col)
+    br = is_blocked_right(grid, row, col)
+    bb = is_blocked_bottom(grid, row, col)
+    bl = is_blocked_left(grid, row, col)
+    ct = has_top_connection(grid, row, col)
+    cr = has_right_connection(grid, row, col)
+    cb = has_bottom_connection(grid, row, col)
+    cl = has_left_connection(grid, row, col)
+    if (bt and br) or (cl and cb):
+        grid[row][col] = '7'
+        return True
+    if (bt and bb) or (cl and cr):
+        grid[row][col] = '-'
+        return True
+    if (bt and bl) or (cr and cb):
+        grid[row][col] = 'F'
+        return True
+    if (br and bb) or (cl and ct):
+        grid[row][col] = 'J'
+        return True
+    if (br and bl) or (ct and cb):
+        grid[row][col] = '|'
+        return True
+    if (bb and bl) or (ct and cr):
+        grid[row][col] = 'L'
+        return True
+    return False
+
+def is_blocked_top(grid,row,col):
+    return row == 0 or grid[row-1][col] in {'#','-','L','J'}
+
+def is_blocked_right(grid,row,col):
+    return col == len(grid[0]) - 1 or grid[row][col+1] in {'#','|','L','F'}
+
+def is_blocked_bottom(grid,row,col):
+    return row == len(grid) - 1 or grid[row+1][col] in {'#','-','7','F'}
+
+def is_blocked_left(grid,row,col):
+    return col == 0 or grid[row][col-1] in {'#','|','7','J'}
+
+def has_top_connection(grid,row,col):
+    return row != 0 and grid[row-1][col] in {'|','7','F'}
+
+def has_right_connection(grid,row,col):
+    return col != len(grid[0]) - 1 and grid[row][col+1] in {'-','7','J'}
+
+def has_bottom_connection(grid,row,col):
+    return row != len(grid) - 1 and grid[row+1][col] in {'|','J','L'}
+
+def has_left_connection(grid,row,col):
+    return col != 0 and grid[row][col-1] in {'-','L','F'}
