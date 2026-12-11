@@ -68,3 +68,63 @@ def is_valid(grid,row,col,dy,dx, seen):
     if grid[row+dy][col+dx] not in {'.','S'} or (row+dy,col+dx) in seen:
         return False
     return True
+
+
+#pt2 - not efficient enough to be able to execute
+
+from collections import deque
+
+def solve(regions):
+    path_product = 1
+    for region in regions:
+        robots = find_robots(region)
+        path_product *= find_path_length(region, robots)
+    print(path_product)
+
+UP = (-1,0)
+DOWN = (1,0)
+LEFT = (0,-1)
+RIGHT = (0,1)
+
+def find_path_length(grid, robots):
+    queue = deque([(robots, 0, DOWN)])
+    seen = {tuple(robots)}
+    while queue:
+        robots, length, prev_move = queue.popleft()
+        if all([grid[row][col] == "S" for row,col in robots]):
+            return length
+        new_moves = {UP, DOWN, LEFT, RIGHT}
+        for move in new_moves:
+            robots_moved = move_robots(grid,robots, move)
+            if robots_moved not in seen:
+                seen.add(robots_moved)
+                queue.append((robots_moved, length + 1, prev_move))
+    return None
+
+def move_robots(grid,robots, move):
+    moved_robots = []
+    for robot in robots:
+        moved_robots.append(move_if_valid(grid,robot,move))
+    return tuple(moved_robots)
+
+def move_if_valid(grid,robot,move):
+    dy,dx = move
+    row,col = robot
+    if row + dy < 0 or col + dx < 0:
+        return robot
+    if row + dy > len(grid) - 1 or col + dx > len(grid[0]) - 1:
+        return robot
+    if grid[row+dy][col+dx] not in {'.','S', '@'}:
+        return robot
+    return row+dy,col+dx
+
+
+def find_robots(region):
+    robot_locales = []
+    for row in range(len(region)):
+        for col in range(len(region[0])):
+            if region[row][col] == '@':
+                robot_locales.append((row,col))
+    return robot_locales
+
+
