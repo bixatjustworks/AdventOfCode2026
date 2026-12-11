@@ -1,0 +1,26 @@
+#pt 1
+
+output = 2026
+for line in lines:
+    line = line[6:]
+    if "if" in line:
+        operation, condition = line.split(" if ")
+    else:
+        operation, condition = line, None
+    if operation.startswith("acc"):
+        plus_rule = True
+        num = int(operation.split(" + ")[1])
+    else:
+        plus_rule = False
+        num = int(operation.split(" - ")[0])
+    if condition:
+        greater_than = condition[4] == ">"
+        ifnum = int(condition[6:])
+        if greater_than and output <= ifnum:
+            continue
+        if not greater_than and output >= ifnum:
+            continue
+    if plus_rule:
+        output += num
+    else:
+        output = num - output
