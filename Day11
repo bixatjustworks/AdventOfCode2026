@@ -24,3 +24,83 @@ for line in lines:
         output += num
     else:
         output = num - output
+
+
+#pt 2
+
+# rules [(is_plus, number, is_conditional, is_greater_than, conditional_number)]
+
+def process_lines(lines):
+    simplified_lines = []
+    for line in lines:
+        line = line[6:]
+        if "if" in line:
+            operation, condition = line.split(" if ")
+        else:
+            operation, condition = line, None
+        if operation.startswith("acc"):
+            plus_rule = True
+            num = int(operation.split(" + ")[1])
+        else:
+            plus_rule = False
+            num = int(operation.split(" - ")[0])
+        simplified_lines.append((
+            plus_rule,
+            num,
+            condition[4] == ">" if condition else None,
+            int(condition[6:]) if condition else None,
+        ))
+    return simplified_lines
+
+
+outputs = {(2026,2026)}
+for plus_rule, num, greater_than, if_num in process_lines(lines)[::-1]:
+    new_outputs = set()
+    if if_num is None:
+        if plus_rule:
+            new_outputs = {(low - num, high - num) for low,high in outputs}
+        else:
+            new_outputs = {(num - high,num - low) for low,high in outputs}
+    else:
+        for l,h in outputs:
+            # the whole range fails the condition (since those will remain unchanged)
+            if greater_than and h <= if_num or not greater_than and l >= if_num:
+                new_outputs.add((l,h))
+            # a partial range fails, partial range meets
+            if l <= if_num and if_num <= h:
+                # a greater than rule means keep l to if_num
+                if greater_than:
+                    new_outputs.add((l,if_num))
+                # a less than rule means keep if_num to high
+                else:
+                    new_outputs.add((if_num,h))
+            if plus_rule:
+                l2,h2 = l - num, h - num
+            else:
+                l2,h2 = num - h, num - l
+            if greater_than:
+                if l2 > if_num:
+            # the whole range meets the condition
+                    new_outputs.add((l2,h2))
+                elif h2 > if_num:
+                    new_outputs.add((if_num+1,h2))
+            else:
+                # partial range meets, partial range fails
+                if h2 < if_num:
+                    new_outputs.add((l2,h2))
+                elif l2 < if_num:
+                    new_outputs.add((l2, if_num - 1))
+    outputs = consolidate(new_outputs)
+
+total = 0
+for l,h in outputs:
+    total += (h-l+1)
+
+def consolidate(outputs):
+    merged = []
+    for lo, hi in sorted(outputs):
+        if merged and lo <= merged[-1][1] + 1:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], hi))
+        else:
+            merged.append((lo, hi))
+    return set(merged)
